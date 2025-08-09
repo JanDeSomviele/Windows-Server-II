@@ -1,0 +1,2 @@
+https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/certificate-enrollment-certificate-key-based-renewal
+https://learn.microsoft.com/en-us/powershell/module/adcsdeployment/install-adcsenrollmentwebservice?view=windowsserver2025-ps
