@@ -34,7 +34,26 @@ Add-DhcpServerInDC -DnsName "server1.WS2-2425-jan.hogent" -IPAddress "192.168.24
 Install-AdcsCertificationAuthority -CAType "EnterpriseRootCA" -CACommonName "CAWS2" -KeyLength 2048 -HashAlgorithm SHA256 -CryptoProviderName "RSA#Microsoft Software Key Storage Provider" -ValidityPeriod Years -ValidityPeriodUnits 5 -Force
 
 # Install web enrollment
-# Install-AdcsWebEnrollment -Force
+Import-Module ServerManager
+Install-AdcsWebEnrollment -Force
+Install-AdcsEnrollmentWebService -CAConfig "server1.WS2-2425-jan.hogent\CAWS2" -Force
+
+# Install web enrollment
+Add-WindowsFeature Adcs-Enroll-Web-Svc
+# GPO naam
+$gpoName = "Distribute-Root-CA-Certificate"
+
+# Pad naar het certificaat van de root CA
+$certPath = "C:\Windows\System32\certsrv\CertEnroll\$(hostname).*_CA.cer"
+
+# GPO aanmaken
+New-GPO -Name $gpoName -Comment "Trust internal CA on all domain clients and servers"
+
+# GPO linken aan het domein
+New-GPLink -Name $gpoName -Target "dc=WS2-2425-jan,dc=hogent"
+
+# Import Group Policy module
+Import-Module GroupPolicy
 
 # Restart services
 Restart-Service DNS
